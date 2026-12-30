@@ -1,0 +1,101 @@
+[
+    {
+        "id": "P01",
+        "cuenta": "sup_centro",
+        "pasos": "Login, abrir expediente 1 y liquidar versión 1",
+        "entrada": "Anticipo 900; A 100x7; B 50x6",
+        "esperado": "303; bruto,aplicado,saldo,pago=1000,900,0,100",
+        "real": "303; 1000,900,0,100",
+        "ok": true,
+        "consulta": "SELECT bruto,aplicado,saldo,pago FROM confirmacion",
+        "filas": "[{\"bruto\":1000,\"aplicado\":900,\"saldo\":0,\"pago\":100}]"
+    },
+    {
+        "id": "P02",
+        "cuenta": "sup_centro",
+        "pasos": "Login, abrir expediente 1 y liquidar versión 1",
+        "entrada": "Anticipo 1200; A 100x7; B 50x6",
+        "esperado": "303; bruto,aplicado,saldo,pago=1000,1000,200,0",
+        "real": "303; 1000,1000,200,0",
+        "ok": true,
+        "consulta": "SELECT bruto,aplicado,saldo,pago FROM confirmacion",
+        "filas": "[{\"bruto\":1000,\"aplicado\":1000,\"saldo\":200,\"pago\":0}]"
+    },
+    {
+        "id": "Variación",
+        "cuenta": "op_centro \/ sup_centro",
+        "pasos": "Tras P02, enviar noviembre y liquidar",
+        "entrada": "Saldo 200; 30x9",
+        "esperado": "Predicción: bruto 270, aplicado 200, saldo 0, pago 70",
+        "real": "270,200,0,70",
+        "ok": true,
+        "consulta": "SELECT bruto,aplicado,saldo,pago FROM confirmacion WHERE regalia_id=2",
+        "filas": "[{\"bruto\":270,\"aplicado\":200,\"saldo\":0,\"pago\":70}]"
+    },
+    {
+        "id": "P04",
+        "cuenta": "sup_centro",
+        "pasos": "Login, abrir expediente 1 y liquidar versión 1",
+        "entrada": "Anticipo 1000; A 100x7; B 50x6",
+        "esperado": "303; bruto,aplicado,saldo,pago=1000,1000,0,0",
+        "real": "303; 1000,1000,0,0",
+        "ok": true,
+        "consulta": "SELECT bruto,aplicado,saldo,pago FROM confirmacion",
+        "filas": "[{\"bruto\":1000,\"aplicado\":1000,\"saldo\":0,\"pago\":0}]"
+    },
+    {
+        "id": "P03",
+        "cuenta": "op_centro",
+        "pasos": "Enviar canal A en dos filas",
+        "entrada": "Período 2026-12",
+        "esperado": "409 y ningún cambio",
+        "real": "409; expedientes=1",
+        "ok": true,
+        "consulta": "SELECT id,periodo,version FROM regalia",
+        "filas": "[{\"id\":1,\"periodo\":\"2026-10\",\"version\":1}]"
+    },
+    {
+        "id": "P05",
+        "cuenta": "sup_sur \/ aud_sur",
+        "pasos": "GET detalle y POST directo; liquidar en Centro; exportar CSV desde Sur",
+        "entrada": "Expediente 1 de Centro",
+        "esperado": "403, 403, CSV sin O7",
+        "real": "403, 403, CSV 200 sin O7",
+        "ok": true,
+        "consulta": "SELECT r.sede_id,c.pago FROM confirmacion c JOIN regalia r ON r.id=c.regalia_id",
+        "filas": "[{\"sede_id\":1,\"pago\":100}]"
+    },
+    {
+        "id": "P06",
+        "cuenta": "sup_centro",
+        "pasos": "Trigger de prueba falla en historial (tras escribir); quitarlo y reintentar con la misma clave",
+        "entrada": "Anticipo 900",
+        "esperado": "500 sin cambios; reintento 303",
+        "real": "500; tras fallo [{\"confirmaciones\":0,\"anticipo\":900,\"estado\":\"revision\",\"version\":1}]; reintento 303",
+        "ok": true,
+        "consulta": "SELECT bruto,aplicado,saldo,pago FROM confirmacion",
+        "filas": "[{\"bruto\":1000,\"aplicado\":900,\"saldo\":0,\"pago\":100}]"
+    },
+    {
+        "id": "P07",
+        "cuenta": "sup_centro",
+        "pasos": "Liquidar, repetir idéntica y cambiar la nota con la misma clave",
+        "entrada": "clave-prueba-0001",
+        "esperado": "303, 303 mismo comprobante, 409",
+        "real": "303, 303 (mismo), 409",
+        "ok": true,
+        "consulta": "SELECT COUNT(*) n, SUM(pago) pago FROM confirmacion",
+        "filas": "[{\"n\":1,\"pago\":\"100\"}]"
+    },
+    {
+        "id": "P08",
+        "cuenta": "sup_centro y sup2_centro",
+        "pasos": "Liquidar versión 1 a la vez con claves distintas; comparar CSV",
+        "entrada": "Claves distintas",
+        "esperado": "303 y 409; CSV 1000\/900\/100",
+        "real": "303 y 409; CSV \"O7\",\"1\",\"1000\",\"900\",\"100\"",
+        "ok": true,
+        "consulta": "SELECT COUNT(*) confirmaciones, MAX(version) version FROM confirmacion JOIN regalia ON regalia.id=regalia_id",
+        "filas": "[{\"confirmaciones\":1,\"version\":2}]"
+    }
+]

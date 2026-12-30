@@ -1,0 +1,38 @@
+@startuml
+participant Navegador as N
+participant Controlador as C
+participant "ServicioRegalia" as S
+participant "RepositorioPDO" as R
+database MySQL as M
+N->C: POST clave, versión, nota, csrf
+C->S: confirmar(cuenta, id, ...)
+S->R: expediente(id)
+R->M: SELECT sede, autor
+break rol, sede o autor sin permiso
+C-->N: 403 sin cambios
+end
+S->M: BEGIN
+S->R: bloquear(id)
+R->M: SELECT ... FOR UPDATE (regalia, obra, detalle)
+S->R: cuenta(id) y validar permiso otra vez
+S->R: buscarClave(clave)
+break misma clave, cuenta, recurso y huella
+S->M: COMMIT (libera bloqueo)
+C-->N: 303 comprobante original
+end
+break clave con cambios o versión antigua
+S->M: ROLLBACK
+C-->N: 409
+end
+S->S: resolverRama(bruto, anticipo)
+note right of S: Sin pago o Con regalía
+S->R: guardar(resultado)
+R->M: confirmacion, obra, regalia, historial
+alt falla de escritura
+S->M: ROLLBACK
+C-->N: 500 sin cambios
+else éxito
+S->M: COMMIT
+C-->N: 303 resultado
+end
+@enduml

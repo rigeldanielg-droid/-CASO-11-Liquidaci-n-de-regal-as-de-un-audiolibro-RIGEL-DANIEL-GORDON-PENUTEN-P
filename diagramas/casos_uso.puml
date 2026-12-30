@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+actor Operador as O
+actor Supervisor as S
+actor "Auditoría" as A
+rectangle "Sistema de gestión / Regalía" {
+usecase "CU01 Ver expediente" as U1
+usecase "CU02 Enviar solicitud" as U2
+usecase "CU03 Liquidar" as U3
+usecase "CU04 Devolver solicitud" as U4
+usecase "CU05 Consultar resumen" as U5
+usecase "CU06 Verificar permisos" as U6
+usecase "CU07 Exportar CSV" as U7
+}
+O -- U1
+O -- U2
+S -- U1
+S -- U3
+S -- U4
+A -- U5
+U2 ..> U6 : <<include>>
+U3 ..> U6 : <<include>>
+U4 ..> U6 : <<include>>
+U7 ..> U5 : <<extend>>
+@enduml

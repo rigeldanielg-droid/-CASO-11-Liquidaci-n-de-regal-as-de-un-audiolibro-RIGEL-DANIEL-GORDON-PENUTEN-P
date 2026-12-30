@@ -1,0 +1,78 @@
+@startuml
+hide circle
+class Controlador {
+enviar()
+confirmar()
+verResultado()
+}
+class ServicioRegalia {
+validarAlcance()
+resolverRama()
+enviar()
+confirmar()
+devolver()
+}
+interface Repositorio {
+bloquear(id)
+buscarClave(clave)
+guardar(resultado)
+}
+class RepositorioPDO {
+db: PDO
+}
+class Cuenta {
+id
+rol
+sede_id
+}
+class Obra {
+codigo
+sede_id
+anticipo
+}
+class Regalia {
+id
+autor_id
+sede_id
+periodo
+estado
+version
+}
+class Detalle {
+canal
+escuchas
+tarifa
+}
+class Historial {
+version
+accion
+datos
+fecha
+}
+class Confirmacion {
+clave <<UNIQUE>>
+huella
+regalia_id <<UNIQUE>>
+bruto
+aplicado
+saldo
+pago
+detalle
+}
+abstract Reporte {
+filtrar(sede, desde, hasta)
+{abstract} renderizar(filas)
+}
+Controlador ..> ServicioRegalia
+ServicioRegalia ..> RepositorioPDO
+Repositorio <|.. RepositorioPDO
+Obra "1" -- "0..*" Regalia
+Cuenta "1" -- "0..*" Regalia : autor
+Regalia "1" -- "1..*" Detalle
+Regalia "1" -- "1..*" Historial
+Regalia "1" -- "0..1" Confirmacion
+Cuenta "1" -- "0..*" Confirmacion
+Reporte <|-- ReporteHTML
+Reporte <|-- ReporteCSV
+Reporte ..> RepositorioPDO
+@enduml
